@@ -1,0 +1,8 @@
+{
+  "name": "Obrolin",
+  "short_name": "Obrolin",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFAF7",
+  "theme_color": "#2B5FD9"
+}

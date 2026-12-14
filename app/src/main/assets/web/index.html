@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Obrolin">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FAFAF7">
+<link rel="manifest" href="/manifest.json">
+<title>Obrolin</title>
+<style>
+:root{--bg:#FAFAF7;--surface:#FFFFFF;--soft:#EEF0F4;--ink:#1A1C1E;--muted:#5C5F66;--line:#E4E4DF;--line2:#D5D7DD;--accent:#2B5FD9;--accentSoft:#EAF0FC;--warn:#B4530A;--warnBg:#FDF3E7;--danger:#B42318;--dangerBg:#FDECEA;--code:#1E2127;--codeHead:#272B33;--codeInk:#E6E8EB}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--surface:#1B1D21;--soft:#2A2D33;--ink:#E3E4E8;--muted:#B4B7BE;--line:#33363C;--line2:#454850;--accent:#9DB8FF;--accentSoft:#203A78;--warnBg:#3A2A14;--warn:#F4B860;--dangerBg:#5C1A14;--danger:#FFB4AB}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,textarea{font:inherit;color:var(--ink)}
+.hidden{display:none!important}
+.app{display:flex;flex-direction:column;height:100%;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:4px;padding:6px 6px;border-bottom:1px solid var(--line);background:var(--bg)}
+.iconbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.iconbtn:active{background:var(--soft)}
+.iconbtn svg{width:22px;height:22px}
+.titlebox{flex:1;min-width:0}
+.title{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border:1px solid var(--line2);border-radius:13px;background:var(--surface);font-size:12px;font-weight:500;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 8px}
+.msgs{display:flex;flex-direction:column;gap:18px;max-width:780px;margin:0 auto}
+.user{align-self:flex-end;max-width:84%;background:var(--soft);border-radius:18px 18px 4px 18px;padding:10px 14px;white-space:pre-wrap;word-wrap:break-word}
+.files{align-self:flex-end;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.filecard{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13px}
+.ai{word-wrap:break-word}
+.ai p{margin:0 0 8px}.ai p:last-child{margin-bottom:0}
+.ai h1,.ai h2,.ai h3{margin:10px 0 6px;line-height:1.3}.ai h1{font-size:19px}.ai h2{font-size:17px}.ai h3{font-size:16px}
+.ai ul,.ai ol{margin:4px 0 8px;padding-left:22px}
+.ai code{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:var(--soft);padding:1px 5px;border-radius:4px}
+.ai a{color:var(--accent)}
+.ai blockquote{margin:6px 0;padding-left:12px;border-left:3px solid var(--line2);color:var(--muted)}
+.ai hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.pre{background:var(--code);border-radius:12px;overflow:hidden;margin:6px 0}
+.pre .head{display:flex;justify-content:space-between;align-items:center;background:var(--codeHead);color:#C9CDD4;font:12px ui-monospace,Menlo,monospace;padding:4px 6px 4px 12px}
+.pre .head button{color:#C9CDD4;font-size:12px;padding:6px 10px;border-radius:8px}
+.pre pre{margin:0;padding:12px;overflow-x:auto;color:var(--codeInk);font:12.5px/1.55 ui-monospace,Menlo,monospace}
+.pre pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:6px 0}
+.ai table{border-collapse:collapse;font-size:13.5px}
+.ai th,.ai td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.ai th{background:var(--soft)}
+details.think{background:var(--soft);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:13px;color:var(--muted)}
+details.think summary{cursor:pointer;font-weight:500}
+details.think div{white-space:pre-wrap;margin-top:6px}
+details.steps .step{margin-top:8px}
+details.steps pre{margin:4px 0 0;padding:8px 10px;border-radius:8px;background:var(--code);color:var(--codeInk);font:12px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
+details.steps .out{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 8px;margin-top:4px}
+details.steps .out.bad{color:var(--danger)}
+.viz{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:6px 0;overflow:hidden}
+.viz .body{padding:8px;min-height:60px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.viz .body img,.viz .body svg{max-width:100%;height:auto}
+.viz .vbar{display:flex;gap:4px;padding:2px 6px 6px;font-size:12.5px}
+.viz .vbar button{color:var(--accent);padding:6px 8px;border-radius:8px}
+.viz .wait{color:var(--muted);font-size:13px;display:flex;gap:8px;align-items:center}
+.viz .bad{color:var(--danger);font-size:13px;padding:6px;white-space:pre-wrap}
+.pre .head .acts{display:flex;gap:2px}
+#pv{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#pv header{gap:6px}
+#pv iframe{flex:1;border:0;background:#fff;width:100%}
+#pv .pvbtn{color:var(--accent);padding:8px 10px;border-radius:8px;font-size:14px}
+.sources{margin-top:8px;font-size:13px}
+.sources a{display:block;color:var(--accent);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
+.meta{display:flex;align-items:center;gap:2px;margin-top:4px;color:var(--muted);font-size:12px}
+.meta button{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center}
+.meta button svg{width:17px;height:17px}
+.meta .grow{flex:1}
+.err{background:var(--dangerBg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:6px}
+.writing{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.spin{width:14px;height:14px;border:2px solid var(--line2);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.cursor{display:inline-block;width:8px;height:16px;background:var(--accent);vertical-align:-3px;margin-left:2px;border-radius:1px;animation:b 1s step-end infinite}
+@keyframes b{50%{opacity:0}}
+footer{padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+.status{max-width:780px;margin:0 auto 6px;font-size:13px;background:var(--soft);border-radius:10px;padding:7px 12px}
+.composer{max-width:780px;margin:0 auto;border:1px solid var(--line2);border-radius:24px;background:var(--surface);padding:8px 8px 6px 14px}
+.composer textarea{width:100%;border:0;outline:0;background:transparent;resize:none;font-size:16px;max-height:160px;padding:4px 0}
+.row{display:flex;align-items:center;gap:2px}
+.row .grow{flex:1}
+.send{width:40px;height:40px;border-radius:20px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}
+.send:disabled{background:var(--line2)}
+.send svg{width:20px;height:20px}
+.stop{background:var(--ink)}
+.stop span{width:12px;height:12px;background:var(--bg);border-radius:2px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pill{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line2);background:var(--surface);font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.pill.on{background:var(--accentSoft);border-color:var(--accent);color:var(--accent);font-weight:500}
+.pill .x{opacity:.7}
+.drawer{position:fixed;inset:0 auto 0 0;width:min(330px,86vw);background:var(--bg);z-index:20;transform:translateX(-102%);transition:transform .2s;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);box-shadow:2px 0 12px rgba(0,0,0,.15)}
+.drawer.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+.dhead{display:flex;align-items:center;padding:14px 14px 8px;gap:8px}
+.dhead b{font-size:20px;flex:1}
+.btn{height:40px;padding:0 16px;border-radius:20px;background:var(--accent);color:#fff;font-weight:600;font-size:14px}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--ink);font-weight:500}
+.search{margin:0 14px 8px;height:42px;border-radius:21px;border:1px solid var(--line2);background:var(--surface);padding:0 14px;outline:0;font-size:16px}
+.list{flex:1;overflow-y:auto;padding:0 8px}
+.group{font-size:12px;font-weight:600;color:var(--muted);padding:12px 10px 4px;letter-spacing:.3px}
+.item{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 10px;border-radius:12px;text-align:left;font-size:14px}
+.item span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.cur{background:var(--accentSoft);font-weight:600}
+.dlinks{border-top:1px solid var(--line);padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+.dlinks button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 10px;border-radius:12px;font-size:14px}
+.dlinks svg{width:20px;height:20px}
+.modal{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:88vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.sheet h3{margin:4px 0 2px;font-size:19px}
+.sub{font-size:12.5px;color:var(--muted)}
+.sheet .scroll{overflow-y:auto;margin-top:8px}
+.mrow{display:flex;gap:10px;align-items:center;width:100%;padding:10px 8px;border-radius:12px;text-align:left}
+.mrow.sel{background:var(--accentSoft)}
+.mrow .id{font:500 13.5px ui-monospace,Menlo,monospace}
+.mrow .price{font-size:12px;text-align:right;white-space:nowrap}
+.badge{font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px;background:var(--accentSoft);color:var(--accent);margin-left:6px}
+.center{max-width:420px;margin:12vh auto 0;padding:24px;text-align:center}
+.center h1{font-size:24px;margin:8px 0}
+.field{width:100%;height:48px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);padding:0 14px;font-size:18px;outline:0;margin-top:10px}
+.pinfield{text-align:center;letter-spacing:6px;font:600 24px ui-monospace,Menlo,monospace}
+.toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13.5px;z-index:40;max-width:90vw}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin:8px 0}
+.seg button{height:34px;border-radius:9px;font-size:13px}
+.seg button.on{background:var(--surface);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.big{font-size:30px;font-weight:700}
+.urow{padding:8px 4px;border-bottom:1px solid var(--line)}
+.urow .top{display:flex;justify-content:space-between;gap:8px}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin:6px 0;overflow:hidden}
+.bar div{height:100%;background:var(--accent)}
+.empty{text-align:center;color:var(--muted);margin-top:18vh;padding:0 24px}
+.empty h2{color:var(--ink);margin:6px 0}
+.lock{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+</style>
+</head>
+<body>
+
+<!-- Pairing -->
+<div id="pair" class="hidden">
+  <div class="center">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+    <h1>Sambungkan ke Obrolin</h1>
+    <p class="sub">Buka <b>Pengaturan › Akses dari iPhone / perangkat lain</b> di HP Android, lalu masukkan PIN 6 angka yang tampil di sana.</p>
+    <label class="sub" for="pinInput" style="display:block;margin-top:14px">PIN pairing</label>
+    <input id="pinInput" class="field pinfield" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <label class="sub" for="devName" style="display:block;margin-top:10px">Nama perangkat ini</label>
+    <input id="devName" class="field" style="font-size:16px" value="iPhone">
+    <button class="btn" style="width:100%;margin-top:16px;height:48px" id="pairBtn">Sambungkan</button>
+    <p class="sub" id="pairMsg" style="margin-top:10px"></p>
+  </div>
+</div>
+
+<!-- Aplikasi -->
+<div id="app" class="app hidden">
+  <header>
+    <button class="iconbtn" id="menuBtn" aria-label="Buka riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="titlebox">
+      <div class="title" id="title">Chat baru</div>
+      <button class="chip" id="modelChip" aria-label="Pilih model">pilih model ▾</button>
+    </div>
+    <button class="iconbtn" id="moreBtn" aria-label="Lainnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button>
+  </header>
+  <main id="main"><div class="msgs" id="msgs"></div></main>
+  <footer id="footer">
+    <div class="status hidden" id="status"></div>
+    <div class="composer">
+      <div class="pills" id="pills"></div>
+      <label for="input" class="hidden">Pesan</label>
+      <textarea id="input" rows="1" placeholder="Tulis pesan…"></textarea>
+      <div class="row">
+        <button class="iconbtn" id="attachBtn" aria-label="Lampirkan file teks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
+        <button class="iconbtn hidden" id="webBtn" aria-label="Cari web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+        <div class="grow"></div>
+        <button class="send" id="sendBtn" aria-label="Kirim" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Drawer riwayat -->
+<div class="scrim hidden" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Riwayat">
+  <div class="dhead"><b>Obrolin</b><button class="btn" id="newBtn">+ Chat baru</button></div>
+  <input class="search" id="search" placeholder="Cari judul & isi pesan" aria-label="Cari">
+  <div class="list" id="list"></div>
+  <div class="dlinks">
+    <button id="privBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="privLabel">Chat privat</span></button>
+    <button id="usageBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Pemakaian</button>
+  </div>
+</nav>
+
+<div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
+<input type="file" id="file" class="hidden" multiple accept=".txt,.md,.markdown,.csv,.tsv,.json,.log,.xml,.yaml,.yml,.ini,.toml,.kt,.kts,.java,.py,.js,.ts,.tsx,.jsx,.html,.css,.c,.h,.cpp,.cs,.go,.rs,.rb,.php,.swift,.dart,.sql,.sh,text/*">
+<div class="toast hidden" id="toast"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} }
+};
+const S = {
+  token: store.get("obrolin_token"),
+  priv: null,           // sesi chat privat (hanya di memori)
+  state: null,
+  modelId: null,
+  convs: [], privConvs: [],
+  cur: null,            // {id,title,isPrivate}
+  newPrivate: false,
+  messages: [],
+  busy: false,
+  files: [],            // [{name,text}]
+  view: "chat",         // chat | usage
+  period: 2,
+  pollTimer: null
+};
+
+// ---------------- Util ----------------
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtRp(n){ return n == null ? "—" : "Rp" + Number(n).toLocaleString("id-ID"); }
+function fmtTok(n){
+  n = Number(n || 0);
+  const short = (v, s) => (Math.round(v * 10) / 10).toString().replace(".", ",").replace(/,0$/, "") + s;
+  if (n >= 1e6) return short(n / 1e6, "M");
+  if (n >= 1e3) return short(n / 1e3, "K");
+  return String(n);
+}
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 3500);
+}
+function copyText(text){
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(() => toast("Disalin")); return; }
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  try { document.execCommand("copy"); toast("Disalin"); } catch(e) { toast("Gagal menyalin"); }
+  document.body.removeChild(ta);
+}
+function headers(){
+  const h = {"Content-Type": "application/json"};
+  if (S.token) h["Authorization"] = "Bearer " + S.token;
+  if (S.priv) h["X-Private-Session"] = S.priv;
+  return h;
+}
+async function api(path, opts){
+  opts = opts || {};
+  const r = await fetch(path, {method: opts.method || "GET", headers: headers(), body: opts.body ? JSON.stringify(opts.body) : undefined});
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "/api/pair") { S.token = null; store.set("obrolin_token", null); showPair(); throw new Error(j.message || "Perlu pairing ulang"); }
+  if (r.status === 403 && j.error === "private_locked") { S.priv = null; }
+  if (!r.ok) { const e = new Error(j.message || ("Error " + r.status)); e.code = j.error; e.status = r.status; throw e; }
+  return j;
+}
+
+// ---------------- Markdown ----------------
+function inline(s){
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<i>$2</i>");
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+  return s;
+}
+function md(src){
+  const lines = String(src || "").replace(/\r\n/g, "\n").split("\n");
+  let out = "", para = [], list = null;
+  const flushPara = () => { if (para.length) { out += "<p>" + para.map(inline).join("<br>") + "</p>"; para = []; } };
+  const flushList = () => { if (list) { out += "<" + list.tag + ">" + list.items.map(i => "<li>" + inline(i) + "</li>").join("") + "</" + list.tag + ">"; list = null; } };
+  const flush = () => { flushPara(); flushList(); };
+  const sep = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+  const cells = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i], t = line.trim();
+    if (t.startsWith("```")) {
+      flush();
+      const lang = t.slice(3).trim(); const code = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) { code.push(lines[i]); i++; }
+      const closed = i < lines.length, lg = lang.toLowerCase().split(" ")[0];
+      if (lg === "chart" || lg === "mermaid") { out += vizHtml(lg, code.join("\n"), closed); continue; }
+      const pv = (closed && (lg === "html" || lg === "htm")) ? '<button data-preview>▶ Pratinjau</button>' : "";
+      out += '<div class="pre"><div class="head"><span>' + esc(lang || "kode") + '</span><span class="acts">' + pv + '<button data-copy>Salin</button></span></div><pre><code>' + esc(code.join("\n")) + "</code></pre></div>";
+      continue;
+    }
+    if (t.startsWith("|") && i + 1 < lines.length && sep.test(lines[i + 1])) {
+      flush();
+      const head = cells(t); i += 2; const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) { rows.push(cells(lines[i])); i++; }
+      i--;
+      out += '<div class="tablewrap"><table><tr>' + head.map(h => "<th>" + inline(h) + "</th>").join("") + "</tr>" +
+        rows.map(r => "<tr>" + head.map((_, k) => "<td>" + inline(r[k] || "") + "</td>").join("") + "</tr>").join("") + "</table></div>";
+      continue;
+    }
+    let m;
+    if ((m = t.match(/^(#{1,3})\s+(.*)$/))) { flush(); out += "<h" + m[1].length + ">" + inline(m[2]) + "</h" + m[1].length + ">"; continue; }
+    if (/^(---|\*\*\*|___)$/.test(t)) { flush(); out += "<hr>"; continue; }
+    if (t.startsWith(">")) { flush(); out += "<blockquote>" + inline(t.replace(/^>\s?/, "")) + "</blockquote>"; continue; }
+    if ((m = t.match(/^[-*+]\s+(?:\[( |x|X)\]\s+)?(.*)$/))) {
+      flushPara();
+      const item = (m[1] ? (m[1] === " " ? "☐ " : "☑ ") : "") + m[2];
+      if (!list || list.tag !== "ul") { flushList(); list = {tag: "ul", items: []}; }
+      list.items.push(item); continue;
+    }
+    if ((m = t.match(/^\d+[.)]\s+(.*)$/))) {
+      flushPara();
+      if (!list || list.tag !== "ol") { flushList(); list = {tag: "ol", items: []}; }
+      list.items.push(m[1]); continue;
+    }
+    if (!t) { flush(); continue; }
+    flushList(); para.push(line);
+  }
+  flush();
+  return out;
+}
+
+// ---------------- Grafik, diagram, pratinjau HTML, jejak kode ----------------
+const VIZ = {cache: new Map(), libs: {}};
+const isDark = () => window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+function b64(s){ return btoa(unescape(encodeURIComponent(s))); }
+function unb64(s){ return decodeURIComponent(escape(atob(s))); }
+function vizKey(kind, src){ return kind + "|" + (isDark() ? 1 : 0) + "|" + src; }
+function vizHtml(kind, src, closed){
+  const label = kind === "chart" ? "grafik" : "diagram";
+  if (!closed) return '<div class="viz"><div class="body"><div class="wait"><div class="spin"></div>Menyiapkan ' + label + '…</div></div></div>';
+  const hit = VIZ.cache.get(vizKey(kind, src));
+  const body = hit ? (hit.error ? '<div class="bad">Gagal menggambar ' + label + ": " + esc(hit.error) + "</div>" : hit.html) : '<div class="wait"><div class="spin"></div>Menggambar ' + label + '…</div>';
+  return '<div class="viz" data-kind="' + kind + '" data-src="' + b64(src) + '"' + (hit ? ' data-done="1"' : "") + '><div class="body">' + body + '</div><div class="vbar">' +
+    (hit && hit.error ? '<button data-vizact="fix">Perbaiki</button>' : '<button data-vizact="open">Buka besar</button><button data-vizact="png">Simpan PNG</button>') +
+    '<button data-vizact="src">' + (kind === "chart" ? "Data" : "Kode") + "</button></div></div>";
+}
+function loadLib(name){
+  if (!VIZ.libs[name]) VIZ.libs[name] = new Promise((res, rej) => {
+    const sc = document.createElement("script"); sc.src = "/lib/" + name; sc.onload = res; sc.onerror = () => { delete VIZ.libs[name]; rej(new Error("Gagal memuat " + name)); };
+    document.head.appendChild(sc);
+  });
+  return VIZ.libs[name];
+}
+async function renderViz(kind, src){
+  const dark = isDark();
+  await loadLib("obrolin-visual.js");
+  if (kind === "chart") {
+    await loadLib("chart.umd.min.js");
+    const spec = JSON.parse(src);
+    const cfg = ObrolinVisual.toChartConfig(spec, dark);
+    cfg.options.responsive = false; cfg.options.devicePixelRatio = 2;
+    cfg.plugins = [ObrolinVisual.bgPlugin(dark)];
+    Chart.defaults.color = dark ? "#E3E4E8" : "#1A1C1E";
+    const holder = document.createElement("div"); holder.style.cssText = "position:absolute;left:-9999px;top:0";
+    const cv = document.createElement("canvas"); cv.width = 560; cv.height = 360; cv.style.width = "560px"; cv.style.height = "360px";
+    holder.appendChild(cv); document.body.appendChild(holder);
+    try { const ch = new Chart(cv, cfg); const url = ch.toBase64Image("image/png", 1); ch.destroy(); return {html: '<img alt="grafik" src="' + url + '">', png: url}; }
+    finally { holder.remove(); }
+  }
+  await loadLib("mermaid.min.js");
+  const holder = document.createElement("div"); holder.style.cssText = "position:absolute;left:-9999px;top:0;width:800px";
+  document.body.appendChild(holder);
+  try { const svg = await ObrolinVisual.renderMermaid(holder, src, dark); return {html: holder.innerHTML, svg: svg}; }
+  finally { holder.remove(); }
+}
+function hydrateViz(root){
+  root.querySelectorAll(".viz[data-src]:not([data-done])").forEach(el => {
+    el.setAttribute("data-done", "1");
+    const kind = el.getAttribute("data-kind"), src = unb64(el.getAttribute("data-src"));
+    const key = vizKey(kind, src);
+    if (VIZ.cache.has(key)) return;
+    renderViz(kind, src).then(r => VIZ.cache.set(key, r)).catch(e => VIZ.cache.set(key, {error: String(e && e.message || e)}))
+      .then(() => { if (S.view === "chat") renderMessages(false); });
+  });
+}
+async function vizAction(btn){
+  const el = btn.closest(".viz"), act = btn.getAttribute("data-vizact");
+  const kind = el.getAttribute("data-kind"), src = unb64(el.getAttribute("data-src"));
+  const hit = VIZ.cache.get(vizKey(kind, src)) || {};
+  if (act === "src") { const ex = el.querySelector("pre"); if (ex) ex.remove(); else { const pre = document.createElement("pre"); pre.style.cssText = "margin:0 8px 8px;padding:8px;border-radius:8px;background:var(--code);color:var(--codeInk);font:12px ui-monospace,Menlo,monospace;overflow-x:auto"; pre.textContent = src; el.appendChild(pre); } return; }
+  if (act === "fix") { $("input").value = "Blok ```" + kind + " gagal digambar dengan error: " + (hit.error || "") + "\nTolong perbaiki dan tulis ulang bloknya."; autoGrow(); updateSend(); $("input").focus(); return; }
+  let png = hit.png;
+  if (!png && hit.svg) { try { png = await ObrolinVisual.svgToPng(hit.svg, isDark(), 2); } catch(e) { toast(e.message); return; } }
+  if (!png) return;
+  if (act === "png") {
+    try {
+      const blob = await (await fetch(png)).blob();
+      const file = new File([blob], "obrolin_" + kind + ".png", {type: "image/png"});
+      if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); return; }
+    } catch(e) { if (e && e.name === "AbortError") return; }
+  }
+  // Buka besar (atau fallback simpan): tampilkan gambar; tekan lama untuk menyimpan ke Foto.
+  openPreview('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=8"><body style="margin:0;background:' + (isDark() ? "#1B1D21" : "#fff") + '"><img src="' + png + '" style="width:100%;height:auto"><p style="font:13px sans-serif;color:#888;padding:8px">Tekan lama gambar untuk menyimpan.</p></body>', true);
+}
+function codeBlocks(src){
+  const lines = String(src || "").replace(/\r\n/g, "\n").split("\n"), out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t.startsWith("```")) continue;
+    const lang = t.slice(3).trim().toLowerCase().split(" ")[0], code = [];
+    i++;
+    while (i < lines.length && !lines[i].trim().startsWith("```")) { code.push(lines[i]); i++; }
+    out.push({lang, code: code.join("\n")});
+  }
+  return out;
+}
+/** Gabungkan blok html/css/js satu jawaban (sama seperti PreviewBuilder di Android). */
+function previewDoc(content){
+  const bl = codeBlocks(content);
+  const htmls = bl.filter(b => b.lang === "html" || b.lang === "htm" || b.lang === "xhtml");
+  if (!htmls.length) return "";
+  let doc = htmls[htmls.length - 1].code;
+  const css = bl.filter(b => b.lang === "css").map(b => b.code).join("\n");
+  const js = bl.filter(b => b.lang === "js" || b.lang === "javascript").map(b => b.code).join("\n;\n");
+  if (!/<html|<body/i.test(doc)) doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>\n' + doc + "\n</body></html>";
+  if (css.trim()) doc = /<\/head>/i.test(doc) ? doc.replace(/<\/head>/i, "<style>\n" + css + "\n</style></head>") : "<style>\n" + css + "\n</style>" + doc;
+  if (js.trim()) { const k = doc.toLowerCase().lastIndexOf("</body>"); const sc = "<script>\n" + js + "\n<\/script>"; doc = k >= 0 ? doc.slice(0, k) + sc + doc.slice(k) : doc + sc; }
+  return doc;
+}
+function openPreview(doc, plain){
+  if (!doc) return;
+  const csp = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'";
+  const hook = '<meta http-equiv="Content-Security-Policy" content="' + csp + '"><script>(function(){function s(m){try{parent.postMessage({obrolinPreviewError:String(m)},"*")}catch(e){}}' +
+    'window.addEventListener("error",function(e){s((e.message||"Error")+(e.lineno?" (baris "+e.lineno+")":""))});' +
+    'window.addEventListener("unhandledrejection",function(e){s("Promise ditolak: "+(e.reason&&e.reason.message||e.reason))});' +
+    'var ce=console.error;console.error=function(){s(Array.prototype.join.call(arguments," "));ce&&ce.apply(console,arguments)}})()<\/script>';
+  const full = plain ? doc : (/<head[^>]*>/i.test(doc) ? doc.replace(/<head[^>]*>/i, m => m + hook) : hook + doc);
+  closePreview();
+  const wrap = document.createElement("div"); wrap.id = "pv";
+  wrap.innerHTML = '<header><button class="pvbtn" id="pvClose">Tutup</button><div class="titlebox"><div class="title">Pratinjau</div><div class="sub" id="pvInfo">' + (plain ? "" : "Internet diblokir di pratinjau") + '</div></div><button class="pvbtn hidden" id="pvFix">Perbaiki</button></header>';
+  const fr = document.createElement("iframe");
+  fr.setAttribute("sandbox", "allow-scripts"); // tanpa allow-same-origin: tidak bisa membaca token/data app
+  fr.setAttribute("referrerpolicy", "no-referrer");
+  fr.srcdoc = full; wrap.appendChild(fr); document.body.appendChild(wrap);
+  const errs = [];
+  VIZ.pvListener = (e) => {
+    if (e.source !== fr.contentWindow || !e.data || !e.data.obrolinPreviewError) return;
+    errs.push(e.data.obrolinPreviewError); $("pvInfo").textContent = errs.length + " error di konsol"; $("pvFix").classList.remove("hidden");
+  };
+  window.addEventListener("message", VIZ.pvListener);
+  $("pvClose").onclick = closePreview;
+  $("pvFix").onclick = () => {
+    $("input").value = "Pratinjau HTML menampilkan error berikut:\n" + errs.slice(0, 10).map(x => "- " + x.slice(0, 300)).join("\n") + "\nTolong perbaiki kodenya dan tulis ulang lengkap.";
+    closePreview(); autoGrow(); updateSend(); $("input").focus();
+  };
+}
+function closePreview(){
+  const el = $("pv"); if (el) el.remove();
+  if (VIZ.pvListener) { window.removeEventListener("message", VIZ.pvListener); VIZ.pvListener = null; }
+}
+function stepsHtml(steps, streaming){
+  const running = steps.some(s => s.running), bad = steps.filter(s => s.error).length;
+  const title = running ? "Menjalankan kode… (langkah " + steps.length + ")" : "Kode yang dijalankan (" + steps.length + ")" + (bad ? " · " + bad + " error" : "");
+  return '<details class="think steps"><summary>' + title + "</summary>" + steps.map((s, k) =>
+    '<div class="step"><div class="sub">' + (k + 1) + ". JavaScript" + (s.ms ? " · " + s.ms + " ms" : "") + "</div><pre>" + esc(s.code) + "</pre>" +
+    (s.running ? '<div class="out">Berjalan…</div>' : '<div class="out' + (s.error ? " bad" : "") + '">' + esc(s.output) + "</div>") + "</div>").join("") + "</details>";
+}
+
+// ---------------- Pairing ----------------
+function showPair(){
+  $("app").classList.add("hidden"); $("pair").classList.remove("hidden");
+  closeDrawer();
+}
+$("pairBtn").onclick = async () => {
+  const pin = $("pinInput").value.trim(), name = $("devName").value.trim() || "iPhone";
+  $("pairMsg").textContent = "";
+  try {
+    const j = await api("/api/pair", {method: "POST", body: {pin, name}});
+    S.token = j.token; store.set("obrolin_token", j.token);
+    $("pinInput").value = "";
+    boot();
+  } catch(e) { $("pairMsg").textContent = e.message; }
+};
+
+// ---------------- State & model ----------------
+async function loadState(){
+  S.state = await api("/api/state");
+  if (!S.modelId) S.modelId = S.state.defaultModel || (S.state.models[0] && S.state.models[0].id) || null;
+  renderHeader(); renderPills();
+  $("webBtn").classList.toggle("hidden", !S.state.provider.isKenari);
+  if (!S.state.hasKey) toast("API key belum diisi di HP Android (Pengaturan › Penyedia).");
+}
+function renderHeader(){
+  const t = S.view === "usage" ? "Pemakaian" : (S.cur ? S.cur.title : (S.newPrivate ? "Chat privat baru" : "Chat baru"));
+  const lock = (S.cur && S.cur.isPrivate) || (!S.cur && S.newPrivate);
+  $("title").innerHTML = (lock ? '<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' : "") + esc(t);
+  $("modelChip").textContent = (S.modelId || "pilih model") + " ▾";
+  $("modelChip").classList.toggle("hidden", S.view === "usage");
+  $("footer").classList.toggle("hidden", S.view === "usage");
+}
+function openModels(){
+  const models = (S.state && S.state.models) || [];
+  const html = '<h3>Pilih model</h3><div class="sub">' + esc(S.state.provider.name || "") + ' · harga per 1 juta token (masuk / keluar)</div>' +
+    '<input class="search" style="margin:10px 0 0" id="mq" placeholder="Cari model">' +
+    '<div class="scroll" id="mlist"></div>';
+  openSheet(html);
+  const draw = () => {
+    const q = $("mq").value.toLowerCase();
+    $("mlist").innerHTML = models.filter(m => !q || m.id.toLowerCase().includes(q)).map(m =>
+      '<button class="mrow' + (m.id === S.modelId ? " sel" : "") + '" data-model="' + esc(m.id) + '"><div style="flex:1;min-width:0"><div class="id">' + esc(m.id) +
+      (m.free ? '<span class="badge">Gratis</span>' : "") + '</div><div class="sub">' + (m.vision ? "Teks, gambar" : "Teks") + (m.context ? " · " + fmtTok(m.context) : "") + '</div></div>' +
+      '<div class="price">' + fmtRp(m.input) + '<br>' + fmtRp(m.output) + '</div></button>').join("") || '<p class="sub">Belum ada model. Muat ulang daftar model di HP Android.</p>';
+  };
+  $("mq").oninput = draw; draw();
+  $("mlist").onclick = async (ev) => {
+    const b = ev.target.closest("[data-model]"); if (!b) return;
+    S.modelId = b.getAttribute("data-model"); closeSheet(); renderHeader();
+    api("/api/model", {method: "POST", body: {modelId: S.modelId}}).catch(() => {});
+  };
+}
+
+// ---------------- Alat (Kenari) & lampiran ----------------
+function renderPills(){
+  const p = [];
+  const tools = (S.state && S.state.tools) || {};
+  if (S.state && S.state.provider.isKenari) {
+    if (tools.web_search) p.push('<button class="pill on" data-tool="web_search">Cari web <span class="x">✕</span></button>');
+    if (tools.web_fetch) p.push('<button class="pill on" data-tool="web_fetch">Baca link <span class="x">✕</span></button>');
+  }
+  S.files.forEach((f, i) => p.push('<button class="pill" data-file="' + i + '">📄 ' + esc(f.name) + ' · ≈' + fmtTok(Math.ceil(f.text.length / 3.5)) + ' tok <span class="x">✕</span></button>'));
+  $("pills").innerHTML = p.join("");
+  $("pills").classList.toggle("hidden", p.length === 0);
+  $("webBtn").style.color = tools.web_search ? "var(--accent)" : "";
+  updateSend();
+}
+$("pills").onclick = (ev) => {
+  const t = ev.target.closest("[data-tool]"); const f = ev.target.closest("[data-file]");
+  if (t) setTool(t.getAttribute("data-tool"), false);
+  if (f) { S.files.splice(Number(f.getAttribute("data-file")), 1); renderPills(); }
+};
+async function setTool(name, value){
+  const body = {}; body[name] = value;
+  S.state.tools[name] = value; renderPills();
+  try { await api("/api/tools", {method: "POST", body}); } catch(e) { toast(e.message); }
+}
+$("webBtn").onclick = () => {
+  const tools = S.state.tools;
+  openSheet('<h3>Alat</h3><div class="sub">Dijalankan oleh Kenari; berlaku juga di HP Android.</div>' +
+    '<button class="mrow" data-t="web_search"><div style="flex:1"><b>Cari web</b><div class="sub">kenari:web_search</div></div>' + (tools.web_search ? "✓" : "") + '</button>' +
+    '<button class="mrow" data-t="web_fetch"><div style="flex:1"><b>Baca isi link</b><div class="sub">kenari:web_fetch</div></div>' + (tools.web_fetch ? "✓" : "") + '</button>');
+  $("sheet").onclick = (ev) => { const b = ev.target.closest("[data-t]"); if (!b) return; const k = b.getAttribute("data-t"); setTool(k, !S.state.tools[k]); closeSheet(); };
+};
+$("attachBtn").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  for (const f of Array.from($("file").files)) {
+    if (S.files.length >= 3) { toast("Maksimal 3 file"); break; }
+    if (f.size > 200 * 1024) { toast(f.name + " lebih dari 200 KB"); continue; }
+    try { S.files.push({name: f.name, text: await f.text()}); } catch(e) { toast("Gagal membaca " + f.name); }
+  }
+  $("file").value = ""; renderPills();
+};
+
+// ---------------- Riwayat ----------------
+function openDrawer(){ $("drawer").classList.add("open"); $("scrim").classList.remove("hidden"); loadConvs(); }
+function closeDrawer(){ $("drawer").classList.remove("open"); $("scrim").classList.add("hidden"); }
+$("menuBtn").onclick = openDrawer; $("scrim").onclick = closeDrawer;
+let searchTimer = null;
+$("search").oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadConvs, 300); };
+function dayGroup(t){
+  const d = new Date(); d.setHours(0,0,0,0); const today = d.getTime(), day = 86400000;
+  if (t >= today) return "HARI INI"; if (t >= today - day) return "KEMARIN";
+  if (t >= today - 7 * day) return "7 HARI TERAKHIR"; if (t >= today - 30 * day) return "30 HARI TERAKHIR"; return "LEBIH LAMA";
+}
+async function loadConvs(){
+  try {
+    const j = await api("/api/conversations?q=" + encodeURIComponent($("search").value.trim()));
+    S.convs = j.conversations;
+    if (S.priv) { try { S.privConvs = (await api("/api/private/conversations")).conversations; } catch(e) { S.privConvs = []; } }
+    renderList();
+  } catch(e) { if (S.token) toast(e.message); }
+}
+function renderList(){
+  let html = "";
+  if (S.priv) {
+    html += '<div class="group">CHAT PRIVAT</div><button class="item" data-newpriv>+ Chat privat baru</button>';
+    html += S.privConvs.map(c => '<button class="item' + (S.cur && S.cur.id === c.id ? " cur" : "") + '" data-id="' + esc(c.id) + '">🔒 <span>' + esc(c.title) + "</span></button>").join("");
+  }
+  let last = "";
+  S.convs.forEach(c => {
+    const g = c.pinned ? "DISEMATKAN" : dayGroup(c.updatedAt);
+    if (g !== last) { html += '<div class="group">' + g + "</div>"; last = g; }
+    html += '<button class="item' + (S.cur && S.cur.id === c.id ? " cur" : "") + '" data-id="' + esc(c.id) + '"><span>' + esc(c.title) + "</span></button>";
+  });
+  if (!S.convs.length) html += '<p class="sub" style="padding:12px">Belum ada percakapan.</p>';
+  $("list").innerHTML = html;
+  $("privLabel").textContent = S.priv ? "Kunci chat privat" : "Chat privat";
+}
+$("list").onclick = (ev) => {
+  if (ev.target.closest("[data-newpriv]")) { newChat(true); closeDrawer(); return; }
+  const b = ev.target.closest("[data-id]"); if (!b) return;
+  openConv(b.getAttribute("data-id")); closeDrawer();
+};
+$("newBtn").onclick = () => { newChat(false); closeDrawer(); };
+function newChat(priv){
+  stopPoll(); S.view = "chat"; S.cur = null; S.newPrivate = !!priv; S.messages = []; S.files = [];
+  renderHeader(); renderPills(); renderMessages();
+}
+
+// ---------------- Chat privat ----------------
+$("privBtn").onclick = () => {
+  if (S.priv) { S.priv = null; S.privConvs = []; if ((S.cur && S.cur.isPrivate) || S.newPrivate) newChat(false); renderList(); toast("Chat privat dikunci"); return; }
+  if (!S.state.privatePinSet) { toast("Atur PIN chat privat dulu di HP Android (Akses dari perangkat lain)."); return; }
+  openSheet('<h3>Buka chat privat</h3><div class="sub">Masukkan PIN chat privat yang diatur di HP Android. Sesi berlaku 15 menit.</div>' +
+    '<input id="ppin" class="field pinfield" type="password" inputmode="numeric" maxlength="8" aria-label="PIN chat privat">' +
+    '<button class="btn" style="margin-top:12px;height:46px" id="ppinBtn">Buka</button><p class="sub" id="ppinMsg"></p>');
+  $("ppin").focus();
+  $("ppinBtn").onclick = async () => {
+    try {
+      const j = await api("/api/private/unlock", {method: "POST", body: {pin: $("ppin").value}});
+      S.priv = j.session; closeSheet(); loadConvs(); openDrawer();
+    } catch(e) { $("ppinMsg").textContent = e.message; }
+  };
+};
+
+// ---------------- Percakapan ----------------
+function stopPoll(){ if (S.pollTimer) { clearTimeout(S.pollTimer); S.pollTimer = null; } }
+async function openConv(id, keepScroll){
+  stopPoll();
+  try {
+    const j = await api("/api/conversations/" + encodeURIComponent(id));
+    S.view = "chat"; S.cur = j.conversation; S.newPrivate = false; S.messages = j.messages;
+    if (!keepScroll) S.modelId = j.conversation.modelId || S.modelId;
+    renderHeader(); renderMessages(!keepScroll);
+    if (j.busy && !S.busy) S.pollTimer = setTimeout(() => openConv(id, true), 1500); // jawaban sedang ditulis (mis. dari HP Android)
+  } catch(e) {
+    if (e.code === "private_locked") toast("Chat privat terkunci. Buka lewat menu Chat privat.");
+    else toast(e.message);
+  }
+}
+const ICON = {
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 3v5h5M4 13a8 8 0 0 0 14.6 4.5L20 16M20 21v-5h-5"/></svg>'
+};
+function msgHtml(m, i){
+  if (m.role === "user") {
+    let h = "";
+    if (m.attachments && m.attachments.length) h += '<div class="files">' + m.attachments.map(a => '<div class="filecard">📄 ' + esc(a.name) + ' · ≈' + fmtTok(a.tokens) + " tok</div>").join("") + "</div>";
+    if (m.content) h += '<div class="user">' + esc(m.content) + "</div>";
+    return h;
+  }
+  if (m.isSelected === false) return ""; // alternatif "Bandingkan" yang tidak dipakai
+  const streaming = m.status === "STREAMING";
+  let h = '<div class="ai" data-i="' + i + '">';
+  if (m.reasoning) h += '<details class="think"' + (streaming && !m.content ? " open" : "") + '><summary>' + (streaming && !m.content ? "Berpikir…" : "Proses berpikir") + "</summary><div>" + esc(m.reasoning) + "</div></details>";
+  if (m.toolTrace && m.toolTrace.length) h += stepsHtml(m.toolTrace, streaming);
+  if (m.content) h += md(m.content) + (streaming ? '<span class="cursor"></span>' : "");
+  else if (streaming && !m.reasoning && !(m.toolTrace && m.toolTrace.length)) h += '<div class="writing"><div class="spin"></div>Menulis…</div>';
+  if (!streaming) {
+    if (m.status === "ERROR") h += '<div class="err">' + esc(m.error || "Gagal") + "</div>";
+    if (m.status === "STOPPED") h += '<div class="sub">Dihentikan</div>';
+    if (m.sources && m.sources.length) h += '<div class="sources"><b class="sub">Sumber</b>' + m.sources.slice(0, 10).map((s, k) => '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + (k + 1) + ". " + esc(s.title || s.url) + "</a>").join("") + "</div>";
+    h += '<div class="meta"><button data-copymsg="' + i + '" aria-label="Salin">' + ICON.copy + "</button>";
+    if (i === S.messages.length - 1 && !S.busy) h += '<button data-redo aria-label="Kirim ulang pertanyaan">' + ICON.redo + "</button>";
+    h += '<span class="grow"></span>';
+    if (m.tokens) h += esc((m.modelId || "") + " · " + fmtTok(m.tokens) + " tok · " + (m.costEstimated ? "~" : "≈") + fmtRp(m.cost));
+    h += "</div>";
+  }
+  return h + "</div>";
+}
+function renderMessages(scroll){
+  if (S.view !== "chat") return;
+  const box = $("msgs");
+  if (!S.messages.length) {
+    const p = S.state ? (S.state.provider.name || "") : "";
+    box.innerHTML = '<div class="empty"><h2>' + (S.newPrivate ? "🔒 Chat privat" : "Mau ngobrol soal apa?") + '</h2><div class="sub">' + esc(p) + " · " + esc(S.modelId || "") + "</div></div>";
+  } else box.innerHTML = S.messages.map(msgHtml).join("");
+  hydrateViz(box);
+  if (scroll !== false) scrollBottom();
+}
+function scrollBottom(){ const m = $("main"); m.scrollTop = m.scrollHeight; }
+function nearBottom(){ const m = $("main"); return m.scrollHeight - m.scrollTop - m.clientHeight < 140; }
+let rafPending = false;
+function renderLast(){
+  if (rafPending) return; rafPending = true;
+  requestAnimationFrame(() => {
+    rafPending = false;
+    const near = nearBottom(); const i = S.messages.length - 1; const el = document.querySelector('.ai[data-i="' + i + '"]');
+    if (el) { el.outerHTML = msgHtml(S.messages[i], i); hydrateViz($("msgs")); } else renderMessages(false);
+    if (near) scrollBottom();
+  });
+}
+$("msgs").onclick = (ev) => {
+  const pvb = ev.target.closest("[data-preview]");
+  if (pvb) { const ai = pvb.closest(".ai"); const msg = ai && S.messages[Number(ai.getAttribute("data-i"))]; if (msg) openPreview(previewDoc(msg.content || "")); return; }
+  const vb = ev.target.closest("[data-vizact]");
+  if (vb) { vizAction(vb); return; }
+  const c = ev.target.closest("[data-copy]");
+  if (c) { copyText(c.closest(".pre").querySelector("code").textContent); return; }
+  const cm = ev.target.closest("[data-copymsg]");
+  if (cm) { copyText(S.messages[Number(cm.getAttribute("data-copymsg"))].content || ""); return; }
+  if (ev.target.closest("[data-redo]")) {
+    const lastUser = [...S.messages].reverse().find(m => m.role === "user");
+    if (lastUser) { $("input").value = lastUser.content; autoGrow(); updateSend(); $("input").focus(); toast("Pertanyaan disalin ke kolom ketik; kirim untuk jawaban baru."); }
+  }
+};
+
+// ---------------- Kirim ----------------
+function updateSend(){
+  const b = $("sendBtn");
+  if (S.busy) { b.disabled = false; b.classList.add("stop"); b.innerHTML = "<span></span>"; b.setAttribute("aria-label", "Hentikan"); return; }
+  b.classList.remove("stop");
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  b.setAttribute("aria-label", "Kirim");
+  b.disabled = !($("input").value.trim() || S.files.length);
+}
+function setStatus(t){ const s = $("status"); s.textContent = t || ""; s.classList.toggle("hidden", !t); }
+function autoGrow(){ const t = $("input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
+$("input").oninput = () => { autoGrow(); updateSend(); };
+$("sendBtn").onclick = () => S.busy ? stopAnswer() : send(false);
+
+async function stopAnswer(){
+  if (S.cur) api("/api/stop", {method: "POST", body: {conversationId: S.cur.id}}).catch(() => {});
+}
+
+async function send(force){
+  const text = $("input").value.trim();
+  if ((!text && !S.files.length) || S.busy) return;
+  if (S.newPrivate && !S.priv) { toast("Buka chat privat dengan PIN dulu."); return; }
+  stopPoll();
+  const body = {conversationId: S.cur ? S.cur.id : null, text, modelId: S.modelId, files: S.files, private: !S.cur && S.newPrivate, force: !!force};
+  S.busy = true; updateSend();
+  let res;
+  try { res = await fetch("/api/chat", {method: "POST", headers: headers(), body: JSON.stringify(body)}); }
+  catch(e) { S.busy = false; updateSend(); toast("Tidak tersambung ke HP Android. Cek Wi-Fi/Tailscale."); return; }
+  if (!res.ok) {
+    const j = await res.json().catch(() => ({}));
+    S.busy = false; updateSend();
+    if (res.status === 401) { showPair(); return; }
+    if (j.error === "limit") { if (confirm(j.message + " Tetap kirim?")) send(true); return; }
+    if (j.error === "private_locked") S.priv = null;
+    toast(j.message || ("Error " + res.status)); return;
+  }
+  $("input").value = ""; S.files = []; autoGrow(); renderPills();
+  let assistant = null;
+  const handle = (ev) => {
+    if (ev.type === "conv") {
+      if (!S.cur) { S.cur = ev.conversation; S.newPrivate = false; renderHeader(); }
+      S.messages.push(ev.userMessage); renderMessages();
+    } else if (ev.type === "start") {
+      assistant = {id: ev.messageId, role: "assistant", content: "", reasoning: "", modelId: ev.modelId, status: "STREAMING", sources: []};
+      S.messages.push(assistant); renderMessages();
+    } else if (ev.type === "delta" && assistant) { assistant.content += ev.text; renderLast(); }
+    else if (ev.type === "reasoning" && assistant) { assistant.reasoning += ev.text; renderLast(); }
+    else if (ev.type === "steps" && assistant) { assistant.toolTrace = ev.steps; renderLast(); }
+    else if (ev.type === "status") { setStatus(ev.text); }
+    else if (ev.type === "done") {
+      const i = S.messages.indexOf(assistant);
+      if (i >= 0) S.messages[i] = ev.message; else S.messages.push(ev.message);
+      setStatus(null);
+    } else if (ev.type === "error") { setStatus(null); toast(ev.message); }
+  };
+  try {
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const r = await reader.read(); if (r.done) break;
+      buf += dec.decode(r.value, {stream: true});
+      let k;
+      while ((k = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, k); buf = buf.slice(k + 1);
+        if (line.trim()) { try { handle(JSON.parse(line)); } catch(e) {} }
+      }
+    }
+  } catch(e) { toast("Koneksi terputus. Jawaban tetap ditulis di HP; buka ulang chat ini."); }
+  S.busy = false; updateSend(); setStatus(null);
+  renderMessages(false);
+  if (S.cur) setTimeout(() => openConv(S.cur.id, true), 400); // ambil judul otomatis & status akhir
+}
+
+// ---------------- Menu lainnya ----------------
+$("moreBtn").onclick = () => {
+  let html = '<h3>Menu</h3>';
+  html += '<button class="mrow" data-a="usage"><b>Pemakaian</b></button>';
+  if (S.cur) html += '<button class="mrow" data-a="delete" style="color:var(--danger)"><b>Hapus percakapan ini</b></button>';
+  html += '<button class="mrow" data-a="unpair"><b>Putuskan perangkat ini</b><div class="sub" style="margin-left:8px">perlu PIN lagi</div></button>';
+  openSheet(html);
+  $("sheet").onclick = async (ev) => {
+    const b = ev.target.closest("[data-a]"); if (!b) return;
+    const a = b.getAttribute("data-a"); closeSheet();
+    if (a === "usage") showUsage();
+    if (a === "delete" && S.cur && confirm("Hapus percakapan ini? Catatan pemakaian tetap tersimpan.")) {
+      try { await api("/api/conversations/" + encodeURIComponent(S.cur.id), {method: "DELETE"}); newChat(false); loadConvs(); } catch(e) { toast(e.message); }
+    }
+    if (a === "unpair") { S.token = null; store.set("obrolin_token", null); showPair(); }
+  };
+};
+
+// ---------------- Pemakaian ----------------
+$("usageBtn").onclick = () => { closeDrawer(); showUsage(); };
+async function showUsage(){
+  stopPoll(); S.view = "usage"; renderHeader();
+  const box = $("msgs");
+  box.innerHTML = '<div class="writing"><div class="spin"></div>Memuat…</div>';
+  try {
+    const u = await api("/api/usage?period=" + S.period);
+    const labels = ["Hari ini", "7 hari", "Bulan ini", "Semua"];
+    const maxM = Math.max(1, ...u.byModel.map(r => r.cost || 0));
+    const maxC = Math.max(1, ...u.byConversation.map(r => r.cost || 0));
+    let h = '<div class="seg">' + labels.map((l, i) => '<button data-p="' + i + '" class="' + (i === S.period ? "on" : "") + '">' + l + "</button>").join("") + "</div>";
+    h += '<div class="card"><div class="sub">Perkiraan biaya</div><div class="big">≈' + fmtRp(u.total) + '</div><div class="sub">' + u.requests + " request · " + fmtTok(u.input) + " masuk · " + fmtTok(u.output) + " keluar</div>";
+    if (S.period === 2 && u.monthlyLimit > 0) { const r = Math.min(1, u.total / u.monthlyLimit); h += '<div class="vbar"><div style="width:' + (r * 100).toFixed(1) + '%"></div></div><div class="sub">' + Math.round(r * 100) + "% dari batas " + fmtRp(u.monthlyLimit) + "</div>"; }
+    h += "</div><h3>Per model</h3>";
+    h += u.byModel.map(r => '<div class="urow"><div class="top"><span style="font-family:ui-monospace,Menlo,monospace;font-size:13px">' + esc(r.key) + "</span><b>" + (r.estimated ? "~" : "≈") + fmtRp(r.cost) + '</b></div><div class="vbar"><div style="width:' + ((r.cost || 0) / maxM * 100).toFixed(1) + '%"></div></div><div class="sub">' + r.requests + " request · " + fmtTok(r.input) + " masuk · " + fmtTok(r.output) + " keluar</div></div>").join("") || '<p class="sub">Belum ada.</p>';
+    h += '<h3 style="margin-top:18px">Per percakapan</h3>';
+    h += u.byConversation.map(r => '<div class="urow"' + (r.label !== "Chat privat" ? ' data-open="' + esc(r.key) + '" style="cursor:pointer"' : "") + '><div class="top"><span>' + esc(r.label || "Percakapan") + "</span><b>" + (r.estimated ? "~" : "≈") + fmtRp(r.cost) + '</b></div><div class="vbar"><div style="width:' + ((r.cost || 0) / maxC * 100).toFixed(1) + '%"></div></div><div class="sub">' + r.requests + " request · " + fmtTok(r.input + r.output) + " token</div></div>").join("") || '<p class="sub">Belum ada.</p>';
+    h += '<p class="sub" style="margin:16px 0">Semua angka perkiraan. Angka resmi ada di Console penyedia.</p><button class="btn ghost" data-back>← Kembali ke chat</button>';
+    box.innerHTML = h;
+  } catch(e) { box.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; }
+}
+$("msgs").addEventListener("click", (ev) => {
+  if (S.view !== "usage") return;
+  const p = ev.target.closest("[data-p]"); if (p) { S.period = Number(p.getAttribute("data-p")); showUsage(); return; }
+  const o = ev.target.closest("[data-open]"); if (o) { openConv(o.getAttribute("data-open")); return; }
+  if (ev.target.closest("[data-back]")) { S.view = "chat"; renderHeader(); renderMessages(); }
+});
+
+// ---------------- Sheet ----------------
+function openSheet(html){ $("sheet").innerHTML = html; $("sheet").onclick = null; $("modal").classList.remove("hidden"); }
+function closeSheet(){ $("modal").classList.add("hidden"); }
+$("modal").onclick = (ev) => { if (ev.target === $("modal")) closeSheet(); };
+$("modelChip").onclick = () => { if (S.state) openModels(); };
+
+// ---------------- Mulai ----------------
+async function boot(){
+  if (!S.token) { showPair(); return; }
+  try {
+    await api("/api/me");
+    $("pair").classList.add("hidden"); $("app").classList.remove("hidden");
+    await loadState();
+    renderMessages(); updateSend(); loadConvs();
+  } catch(e) { if (S.token) toast(e.message); }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && S.token && S.cur && !S.busy && S.view === "chat") openConv(S.cur.id, true);
+});
+boot();
+</script>
+</body>
+</html>
