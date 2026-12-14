@@ -255,7 +255,7 @@ interface UsageDao {
     suspend fun getEverything(): List<UsageLogEntity>
 
     @Query(
-        """SELECT modelId AS key, providerId AS label, COUNT(*) AS requests,
+        """SELECT modelId AS `key`, providerId AS label, COUNT(*) AS requests,
              SUM(inputTokens) AS input, SUM(outputTokens) AS output,
              SUM(costRupiah) AS cost, SUM(estimated) AS estimated
            FROM usage_log WHERE createdAt >= :since
@@ -264,7 +264,7 @@ interface UsageDao {
     fun byModel(since: Long): Flow<List<UsageRow>>
 
     @Query(
-        """SELECT conversationId AS key,
+        """SELECT conversationId AS `key`,
              CASE WHEN MAX(isPrivate) = 1 THEN 'Chat privat' ELSE MAX(conversationTitle) END AS label,
              COUNT(*) AS requests, SUM(inputTokens) AS input, SUM(outputTokens) AS output,
              SUM(costRupiah) AS cost, SUM(estimated) AS estimated
@@ -274,7 +274,7 @@ interface UsageDao {
     fun byConversation(since: Long): Flow<List<UsageRow>>
 
     @Query(
-        """SELECT modelId AS key, providerId AS label, COUNT(*) AS requests,
+        """SELECT modelId AS `key`, providerId AS label, COUNT(*) AS requests,
              SUM(inputTokens) AS input, SUM(outputTokens) AS output,
              SUM(costRupiah) AS cost, SUM(estimated) AS estimated
            FROM usage_log WHERE conversationId = :convId
